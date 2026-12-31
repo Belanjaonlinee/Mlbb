@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOverlay Blue - Live Overlay</title>
+  <style>
+    :root {
+      --bg-a: #0e3566;
+      --bg-b: #07172e;
+      --bg-c: #040c18;
+      --card-a: #0a1c38;
+      --card-b: #123463;
+      --border: rgba(56, 189, 248, 0.3);
+      --sky: #38bdf8;
+      --gold: #f5c451;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+    svg { max-width: 100%; height: auto; display: block; }
+    img { max-width: 100%; display: block; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, var(--bg-a) 0%, var(--bg-b) 48%, var(--bg-c) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.preview-transparent {
+      background-color: #181c24;
+      background-image:
+        linear-gradient(45deg, #232a36 25%, transparent 25%),
+        linear-gradient(-45deg, #232a36 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #232a36 75%),
+        linear-gradient(-45deg, transparent 75%, #232a36 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    body.obs-transparent {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 40;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(10, 34, 66, 0.92);
+      color: #e0f2fe;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #fff;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .hint-pill {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .hint-pill kbd {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--sky);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+
+    .stage {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 64px 16px 32px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(10, 28, 56, 0.96), rgba(18, 52, 99, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-full { grid-column: 1 / -1; }
+    .hidden { display: none !important; }
+
+    .identity { display: flex; align-items: center; gap: 14px; }
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      flex: 0 0 58px;
+      background: linear-gradient(135deg, #7dd3fc, #0284c7);
+      border: 2px solid rgba(186, 230, 253, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #061326;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .name { margin: 0; font-size: 18px; font-weight: 900; text-transform: uppercase; }
+    .sub { margin: 3px 0 0; font-size: 12px; color: #bae6fd; }
+
+    .center { text-align: center; }
+    .label-xs { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #7dd3fc; font-weight: 700; }
+    .kda-big { font-size: 28px; font-weight: 900; color: var(--gold); margin: 4px 0 12px; }
+
+    .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .stat-num { font-size: 14px; font-weight: 800; }
+    .stat-lbl { font-size: 10px; color: var(--muted); }
+
+    .mode-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .ring-wrap { position: relative; width: 58px; height: 58px; flex: 0 0 58px; }
+    .ring-svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+    .ring-text {
+      position: inset 0;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .mini-box { background: rgba(0,0,0,0.22); border-radius: 10px; padding: 8px; }
+
+    .ult-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .ult-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .star-badge {
+      width: 40px; height: 40px; flex: 0 0 40px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .star-icon { width: 20px; height: 20px; fill: var(--gold); }
+    .win-lose { display: flex; gap: 12px; text-align: right; font-size: 12px; font-weight: 800; }
+    .win { color: var(--green); }
+    .lose { color: var(--red); }
+
+    .hist-item, .hp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0,0,0,0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 128px;
+      padding-top: 16px;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-track { width: 100%; max-width: 34px; height: 76px; display: flex; align-items: flex-end; }
+    .bar-fill { width: 100%; border-radius: 6px 6px 2px 2px; min-height: 14px; }
+
+    /* Marquee */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 2px solid var(--sky);
+      border-bottom: 2px solid var(--sky);
+      border-radius: 10px;
+      background: linear-gradient(90deg, #061830, #0e386d, #061830);
+      padding: 10px 0;
+    }
+    .marquee-track { display: flex; width: max-content; animation: jalan 18s linear infinite; }
+    .marquee-item {
+      white-space: nowrap;
+      padding-right: 28px;
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .marquee-tag { color: var(--sky); }
+    .marquee-badge {
+      background: var(--gold);
+      color: #061326;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    @keyframes jalan {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0; right: 0;
+      width: min(380px, 100vw);
+      height: 100vh;
+      background: #061326;
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      padding: 16px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .section-title { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; margin-bottom: 8px; }
+    .inp, select {
+      width: 100%;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #0d264a; border: 1px solid var(--sky); color: #fff;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; z-index: 100;
+    }
+    body.ui-hidden .top-bar, body.ui-hidden .drawer { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <button class="btn" onclick="toggleDrawer()">Panel Kontrol</button>
+    <div class="hint-pill">Tekan <kbd>H</kbd> Hide/Show UI</div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="stage">
+    <div id="grid" class="grid">
+      <div id="card-identity" class="card">
+        <div class="identity">
+          <div class="avatar">
+            <span id="id-init">I</span>
+            <img id="id-img" src="" alt="Avatar" class="hidden" onload="this.classList.remove('hidden'); document.getElementById('id-init').classList.add('hidden');" onerror="this.classList.add('hidden'); document.getElementById('id-init').classList.remove('hidden');" />
+          </div>
+          <div>
+            <h2 id="id-name" class="name">INI MATA KIRIKU</h2>
+            <p id="id-server" class="sub">56152097 (2090)</p>
+            <p id="id-rank" class="sub">Level 127 • Mythic V</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="card-performance" class="card center">
+        <div class="label-xs">AVERAGE KDA</div>
+        <div id="perf-kda" class="kda-big">8.3/5.6/12.1</div>
+        <div class="row-4">
+          <div><div class="stat-lbl">Kill</div><div id="perf-kill" class="stat-num">8.3</div></div>
+          <div><div class="stat-lbl">Death</div><div id="perf-death" class="stat-num">5.6</div></div>
+          <div><div class="stat-lbl">Assist</div><div id="perf-assist" class="stat-num">12.1</div></div>
+          <div><div class="stat-lbl">MVP</div><div id="perf-mvp" class="stat-num" style="color:var(--gold)">972</div></div>
+        </div>
+      </div>
+
+      <div id="card-modestats" class="card">
+        <div class="label-xs">MODE STATS</div>
+        <div class="mode-box">
+          <div>
+            <div style="font-size:18px;font-weight:900">Ranked</div>
+            <div id="mode-rm" class="sub">4,784 matches</div>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5" />
+              <circle id="mode-ring" cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="64.8" />
+            </svg>
+            <div id="mode-rwr" class="ring-text">57%</div>
+          </div>
+        </div>
+        <div class="row-3">
+          <div class="mini-box"><div class="stat-lbl">Classic</div><div id="m-cwr" class="stat-num">60%</div><div id="m-cm" class="stat-lbl">1,811 Matches</div></div>
+          <div class="mini-box"><div class="stat-lbl">Brawl</div><div id="m-bwr" class="stat-num">59%</div><div id="m-bm" class="stat-lbl">195 Matches</div></div>
+          <div class="mini-box"><div class="stat-lbl">Vs_ai</div><div id="m-awr" class="stat-num">51%</div><div id="m-am" class="stat-lbl">110 Matches</div></div>
+        </div>
+      </div>
+
+      <div id="card-ultimate" class="card">
+        <div class="ult-head">
+          <div class="ult-left">
+            <div class="star-badge">
+              <svg class="star-icon" viewBox="0 0 24 24"><path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/></svg>
+            </div>
+            <div>
+              <div id="ult-name" style="font-size:14px;font-weight:900">INI MATA KIRIKU</div>
+              <div class="sub"><span id="ult-rank">Mythic V</span> • <span id="ult-star" style="color:var(--gold)">★ 1</span></div>
+            </div>
+          </div>
+          <div class="win-lose">
+            <div><div class="win">WIN</div><div id="ult-win">3974</div></div>
+            <div><div class="lose">LOSE</div><div id="ult-lose">2952</div></div>
+          </div>
+        </div>
+        <div class="row-4 center" style="border-top:none;padding-top:10px">
+          <div><div class="stat-lbl">Win rate</div><div id="ult-wr" class="stat-num">57.38%</div></div>
+          <div><div class="stat-lbl">Matches</div><div id="ult-matches" class="stat-num">6926</div></div>
+          <div><div class="stat-lbl">KDA</div><div id="ult-kda" class="stat-num" style="color:var(--gold)">8.3/5.6/12.1</div></div>
+          <div><div class="stat-lbl">MVP</div><div id="ult-mvp" class="stat-num" style="color:var(--gold)">972</div></div>
+        </div>
+        <div id="ult-history"></div>
+      </div>
+
+      <div id="card-recent" class="card">
+        <div class="label-xs">Recent Performance</div>
+        <div id="recent-bars" class="bars"></div>
+      </div>
+
+      <div id="card-heropower" class="card">
+        <div class="label-xs">Hero Power (Top 5)</div>
+        <div id="hp-list"></div>
+      </div>
+
+      <div id="card-marquee" class="card card-full">
+        <div class="marquee-wrap">
+          <div id="marquee-track" class="marquee-track">
+            <div class="marquee-item"><span class="marquee-tag">TOP UP GAMES</span><span id="mq-a">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span><span id="mq-ba" class="marquee-badge">diamondaja.com</span></div>
+            <div class="marquee-item"><span class="marquee-tag">TOP UP GAMES</span><span id="mq-b">MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY</span><span id="mq-bb" class="marquee-badge">diamondaja.com</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside id="drawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <strong>MOverlay Blue Studio</strong>
+      <button class="btn" onclick="toggleDrawer()">Tutup</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tampilan & OBS</div>
+      <div class="two-col">
+        <button class="btn" onclick="setBg('preview')">Preview Kotak</button>
+        <button class="btn" onclick="setBg('obs')">Transparan OBS</button>
+      </div>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="setBg('normal')">Background Normal</button>
+      <label class="stat-lbl" style="display:block;margin-top:8px">Fokus Layout</label>
+      <select id="layout-select" onchange="applyVisibility()">
+        <option value="grid">Grid (Semua)</option>
+        <option value="card-identity">Identity</option>
+        <option value="card-performance">Performance</option>
+        <option value="card-modestats">Mode Stats</option>
+        <option value="card-ultimate">Ultimate</option>
+        <option value="card-recent">Recent Performance</option>
+        <option value="card-heropower">Hero Power</option>
+        <option value="card-marquee">Running Text</option>
+      </select>
+      <button class="btn btn-primary" style="margin-top:8px" onclick="toggleHideUI()">Hide / Show UI (H)</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Toggle Kartu</div>
+      <div class="checks" id="checks-wrap"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Edit Data</div>
+      <label class="stat-lbl">Nama</label><input id="inp-name" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Inisial</label><input id="inp-initial" class="inp" maxlength="2" /></div>
+        <div><label class="stat-lbl">Bintang</label><input id="inp-star" type="number" class="inp" /></div>
+      </div>
+      <label class="stat-lbl">Avatar URL</label><input id="inp-avatarUrl" class="inp" placeholder="https://..." />
+      <div class="two-col">
+        <div><label class="stat-lbl">ID Server</label><input id="inp-idServer" class="inp" /></div>
+        <div><label class="stat-lbl">Level</label><input id="inp-level" class="inp" /></div>
+      </div>
+      <label class="stat-lbl">Rank</label><input id="inp-rank" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Kill</label><input id="inp-kill" class="inp" /></div>
+        <div><label class="stat-lbl">Death</label><input id="inp-death" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Assist</label><input id="inp-assist" class="inp" /></div>
+        <div><label class="stat-lbl">MVP</label><input id="inp-mvp" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Win</label><input id="inp-win" type="number" class="inp" /></div>
+        <div><label class="stat-lbl">Lose</label><input id="inp-lose" type="number" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Ranked WR %</label><input id="inp-rankedWr" type="number" class="inp" /></div>
+        <div><label class="stat-lbl">Ranked Match</label><input id="inp-rankedMatches" class="inp" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Running Text</div>
+      <label class="stat-lbl">Teks</label><input id="inp-marqueeText" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Brand</label><input id="inp-marqueeBrand" class="inp" /></div>
+        <div><label class="stat-lbl">Detik</label><input id="inp-marqueeSpeed" type="number" class="inp" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Recent (5 Match)</div>
+      <div id="recent-inputs"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Hero Power (Top 5)</div>
+      <div id="hp-inputs"></div>
+    </div>
+
+    <button class="btn" style="width:100%;color:#fca5a5" onclick="resetData()">Reset Default</button>
+  </aside>
+
+  <script>
+    const STORAGE_KEY = 'moverlay_blue_css_v1';
+    const CARDS = [
+      ['card-identity', 'Identity'],
+      ['card-performance', 'Performance'],
+      ['card-modestats', 'Mode Stats'],
+      ['card-ultimate', 'Ultimate'],
+      ['card-recent', 'Recent Perf'],
+      ['card-heropower', 'Hero Power'],
+      ['card-marquee', 'Running Text']
+    ];
+
+    const DEFAULT_DATA = {
+      name: 'INI MATA KIRIKU',
+      initial: 'I',
+      avatarUrl: '',
+      idServer: '56152097 (2090)',
+      level: 'Level 127',
+      rank: 'Mythic V',
+      star: 1,
+      kill: '8.3', death: '5.6', assist: '12.1', mvp: '972',
+      win: 3974, lose: 2952, ultWr: '57.38%',
+      rankedWr: 57, rankedMatches: '4,784 matches',
+      classicWr: '60%', classicMatches: '1,811 Matches',
+      brawlWr: '59%', brawlMatches: '195 Matches',
+      aiWr: '51%', aiMatches: '110 Matches',
+      marqueeText: 'MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY',
+      marqueeBrand: 'diamondaja.com',
+      marqueeSpeed: 18,
+      history: [
+        { hero: 'Nolan', result: 'Victory', kda: '12/3/4' },
+        { hero: 'Lesley', result: 'Victory', kda: '18/5/6' },
+        { hero: 'Harith', result: 'Victory', kda: '19/6/15' }
+      ],
+      recent: [
+        { score: 5.3, status: 'W' },
+        { score: 4.4, status: 'W' },
+        { score: 4.3, status: 'W' },
+        { score: 2.9, status: 'L' },
+        { score: 3.1, status: 'W' }
+      ],
+      heroPower: [
+        { name: 'Zetian', power: 2868 },
+        { name: 'Nolan', power: 2781 },
+        { name: 'Rafaela', power: 2656 },
+        { name: 'Martis', power: 2623 },
+        { name: 'Aamon', power: 2587 }
+      ],
+      visibleCards: Object.fromEntries(CARDS.map(([id]) => [id, true]))
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (s) return { ...DEFAULT_DATA, ...s, visibleCards: { ...DEFAULT_DATA.visibleCards, ...(s.visibleCards || {}) } };
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function render() {
+      const kda = `${state.kill}/${state.death}/${state.assist}`;
+      document.getElementById('id-name').textContent = state.name;
+      document.getElementById('id-server').textContent = state.idServer;
+      document.getElementById('id-rank').textContent = `${state.level} • ${state.rank}`;
+      document.getElementById('id-init').textContent = state.initial || (state.name[0] || 'I');
+
+      const img = document.getElementById('id-img');
+      if (state.avatarUrl && state.avatarUrl.trim()) {
+        img.src = state.avatarUrl.trim();
+      } else {
+        img.classList.add('hidden');
+        document.getElementById('id-init').classList.remove('hidden');
+      }
+
+      document.getElementById('perf-kda').textContent = kda;
+      document.getElementById('perf-kill').textContent = state.kill;
+      document.getElementById('perf-death').textContent = state.death;
+      document.getElementById('perf-assist').textContent = state.assist;
+      document.getElementById('perf-mvp').textContent = state.mvp;
+
+      const rwr = Math.max(0, Math.min(100, Number(state.rankedWr) || 0));
+      document.getElementById('mode-rwr').textContent = `${rwr}%`;
+      document.getElementById('mode-rm').textContent = state.rankedMatches;
+      document.getElementById('mode-ring').style.strokeDashoffset = 150.8 - (rwr / 100) * 150.8;
+
+      document.getElementById('m-cwr').textContent = state.classicWr;
+      document.getElementById('m-cm').textContent = state.classicMatches;
+      document.getElementById('m-bwr').textContent = state.brawlWr;
+      document.getElementById('m-bm').textContent = state.brawlMatches;
+      document.getElementById('m-awr').textContent = state.aiWr;
+      document.getElementById('m-am').textContent = state.aiMatches;
+
+      document.getElementById('ult-name').textContent = state.name;
+      document.getElementById('ult-rank').textContent = state.rank;
+      document.getElementById('ult-star').textContent = `★ ${state.star}`;
+      document.getElementById('ult-win').textContent = state.win;
+      document.getElementById('ult-lose').textContent = state.lose;
+      document.getElementById('ult-wr').textContent = state.ultWr;
+      document.getElementById('ult-matches').textContent = (Number(state.win) || 0) + (Number(state.lose) || 0);
+      document.getElementById('ult-kda').textContent = kda;
+      document.getElementById('ult-mvp').textContent = state.mvp;
+
+      document.getElementById('ult-history').innerHTML = state.history.map(h =>
+        `<div class="hist-item"><span>${h.hero}</span><span class="${h.result === 'Victory' ? 'win' : 'lose'}">${h.result}</span><span>${h.kda}</span></div>`
+      ).join('');
+
+      const maxS = Math.max(...state.recent.map(r => Number(r.score) || 1), 6);
+      document.getElementById('recent-bars').innerHTML = state.recent.map(r => {
+        const pct = Math.max(18, Math.round(((Number(r.score) || 0) / maxS) * 100));
+        const isW = r.status === 'W';
+        return `<div class="bar-col"><span style="font-size:11px;font-weight:800">${r.score}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%;background:${isW ? '#38bdf8' : '#f87171'}"></div></div><span class="${isW ? 'win' : 'lose'}" style="font-size:11px;font-weight:900">${r.status}</span></div>`;
+      }).join('');
+
+      document.getElementById('hp-list').innerHTML = state.heroPower.map(h =>
+        `<div class="hp-item"><span>${h.name}</span><span style="color:#7dd3fc">${h.power}</span></div>`
+      ).join('');
+
+      document.getElementById('mq-a').textContent = state.marqueeText;
+      document.getElementById('mq-b').textContent = state.marqueeText;
+      document.getElementById('mq-ba').textContent = state.marqueeBrand;
+      document.getElementById('mq-bb').textContent = state.marqueeBrand;
+      const spd = Math.max(6, Math.min(60, Number(state.marqueeSpeed) || 18));
+      document.getElementById('marquee-track').style.animationDuration = `${spd}s`;
+
+      applyVisibility();
+    }
+
+    function applyVisibility() {
+      const mode = document.getElementById('layout-select').value;
+      const grid = document.getElementById('grid');
+      if (mode === 'grid') {
+        grid.className = 'grid';
+        CARDS.forEach(([id]) => document.getElementById(id).classList.toggle('hidden', !state.visibleCards[id]));
+      } else {
+        grid.className = '';
+        CARDS.forEach(([id]) => document.getElementById(id).classList.toggle('hidden', id !== mode));
+      }
+    }
+
+    function buildControls() {
+      document.getElementById('checks-wrap').innerHTML = CARDS.map(([id, label]) =>
+        `<label><input type="checkbox" ${state.visibleCards[id] ? 'checked' : ''} onchange="state.visibleCards['${id}']=this.checked;saveState();applyVisibility()"> ${label}</label>`
+      ).join('');
+
+      const ids = ['name','initial','star','avatarUrl','idServer','level','rank','kill','death','assist','mvp','win','lose','rankedWr','rankedMatches','marqueeText','marqueeBrand','marqueeSpeed'];
+      ids.forEach(k => {
+        const el = document.getElementById('inp-' + k);
+        el.value = state[k];
+        el.oninput = () => { state[k] = el.value; saveState(); render(); };
+      });
+
+      document.getElementById('recent-inputs').innerHTML = state.recent.map((r, i) =>
+        `<div class="two-col" style="margin-top:4px"><input type="number" step="0.1" class="inp" value="${r.score}" oninput="state.recent[${i}].score=this.value;saveState();render()"><select onchange="state.recent[${i}].status=this.value;saveState();render()"><option value="W" ${r.status==='W'?'selected':''}>W</option><option value="L" ${r.status==='L'?'selected':''}>L</option></select></div>`
+      ).join('');
+
+      document.getElementById('hp-inputs').innerHTML = state.heroPower.map((h, i) =>
+        `<div class="two-col" style="margin-top:4px"><input class="inp" value="${h.name}" oninput="state.heroPower[${i}].name=this.value;saveState();render()"><input type="number" class="inp" value="${h.power}" oninput="state.heroPower[${i}].power=this.value;saveState();render()"></div>`
+      ).join('');
+    }
+
+    function toggleDrawer() { document.getElementById('drawer').classList.toggle('open'); }
+    function setBg(m) {
+      document.body.classList.remove('preview-transparent', 'obs-transparent');
+      if (m === 'preview') document.body.classList.add('preview-transparent');
+      if (m === 'obs') document.body.classList.add('obs-transparent');
+      toast('Mode: ' + m);
+    }
+    function toggleHideUI() { document.body.classList.toggle('ui-hidden'); document.getElementById('drawer').classList.remove('open'); }
+    function resetData() { state = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveState(); buildControls(); render(); toast('Reset default'); }
+
+    document.addEventListener('keydown', e => {
+      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key.toLowerCase() === 'h') toggleHideUI();
+    });
+
+    buildControls();
+    render();
+  </script>
+</body>
+</html>
