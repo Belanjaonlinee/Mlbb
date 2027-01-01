@@ -167,7 +167,6 @@
     .ring-wrap { position: relative; width: 58px; height: 58px; flex: 0 0 58px; }
     .ring-svg { width: 58px; height: 58px; transform: rotate(-90deg); }
     .ring-text {
-      position: inset 0;
       position: absolute;
       inset: 0;
       display: flex;
@@ -194,7 +193,7 @@
     .win { color: var(--green); }
     .lose { color: var(--red); }
 
-    .hist-item, .hp-item {
+    .hist-item, .hp-item, .list-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -204,6 +203,7 @@
       margin-top: 6px;
       font-size: 12px;
       font-weight: 700;
+      gap: 8px;
     }
 
     .bars {
@@ -217,6 +217,82 @@
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
     .bar-track { width: 100%; max-width: 34px; height: 76px; display: flex; align-items: flex-end; }
     .bar-fill { width: 100%; border-radius: 6px 6px 2px 2px; min-height: 14px; }
+
+    /* TikTok Live Widgets */
+    .mabar-line {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.12);
+    }
+    .mabar-line:last-of-type { border-bottom: none; }
+    .mabar-note {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .goal-tag {
+      background: rgba(245, 196, 81, 0.18);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .goal-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .goal-fill {
+      height: 100%;
+      width: 22%;
+      background: linear-gradient(90deg, #38bdf8, var(--gold));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .promo-pill {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(245, 196, 81, 0.55);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .music-now {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .music-eq {
+      width: 36px; height: 36px; border-radius: 10px; flex: 0 0 36px;
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #061326; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
 
     /* Marquee */
     .marquee-wrap {
@@ -255,7 +331,7 @@
     .drawer {
       position: fixed;
       top: 0; right: 0;
-      width: min(380px, 100vw);
+      width: min(390px, 100vw);
       height: 100vh;
       background: #061326;
       border-left: 1px solid var(--border);
@@ -268,7 +344,7 @@
     .drawer.open { transform: translateX(0); }
     .section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .section-title { font-size: 11px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; margin-bottom: 8px; }
-    .inp, select {
+    .inp, select, textarea {
       width: 100%;
       background: rgba(0,0,0,0.4);
       border: 1px solid rgba(255,255,255,0.18);
@@ -277,6 +353,7 @@
       padding: 7px 9px;
       font-size: 12px;
       margin-top: 4px;
+      font-family: inherit;
     }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
     .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
@@ -298,6 +375,7 @@
 
   <main class="stage">
     <div id="grid" class="grid">
+      <!-- Kartu MLBB / Overlay lama -->
       <div id="card-identity" class="card">
         <div class="identity">
           <div class="avatar">
@@ -380,6 +458,42 @@
         <div id="hp-list"></div>
       </div>
 
+      <!-- Kartu Baru ala Screenshot Live TikTok -->
+      <div id="card-mabar" class="card">
+        <div class="label-xs">Mabar & Price List</div>
+        <div id="mabar-lines" style="margin-top:8px"></div>
+        <div id="mabar-note" class="mabar-note">free mabar 1 match • follow + love oren (min ex glory)</div>
+      </div>
+
+      <div id="card-goal" class="card">
+        <div class="label-xs">Live Goal</div>
+        <div class="goal-top">
+          <div id="goal-text" style="font-size:15px;font-weight:900;color:var(--gold)">22,000 / 100,000 (22%)</div>
+          <span id="goal-tag" class="goal-tag">new year</span>
+        </div>
+        <div class="goal-track">
+          <div id="goal-fill" class="goal-fill"></div>
+        </div>
+        <div class="pill-row" id="promo-pills"></div>
+      </div>
+
+      <div id="card-leaderboard" class="card">
+        <div class="label-xs" id="lb-title">Kesayangan Bulan Ini</div>
+        <div id="lb-list"></div>
+      </div>
+
+      <div id="card-music" class="card">
+        <div class="label-xs">Music & Request</div>
+        <div class="music-now">
+          <div class="music-eq">♫</div>
+          <div style="min-width:0">
+            <div id="music-now-title" style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Taxi - Hujan</div>
+            <div id="music-now-req" class="sub">req ♥ Maniez X Nya</div>
+          </div>
+        </div>
+        <div id="music-queue"></div>
+      </div>
+
       <div id="card-marquee" class="card card-full">
         <div class="marquee-wrap">
           <div id="marquee-track" class="marquee-track">
@@ -413,6 +527,10 @@
         <option value="card-ultimate">Ultimate</option>
         <option value="card-recent">Recent Performance</option>
         <option value="card-heropower">Hero Power</option>
+        <option value="card-mabar">Mabar & Price List</option>
+        <option value="card-goal">Live Goal</option>
+        <option value="card-leaderboard">Leaderboard</option>
+        <option value="card-music">Music & Request</option>
         <option value="card-marquee">Running Text</option>
       </select>
       <button class="btn btn-primary" style="margin-top:8px" onclick="toggleHideUI()">Hide / Show UI (H)</button>
@@ -424,7 +542,34 @@
     </div>
 
     <div class="section">
-      <div class="section-title">Edit Data</div>
+      <div class="section-title">Mabar, Goal & Promo</div>
+      <label class="stat-lbl">List Mabar (1 baris = 1 item)</label>
+      <textarea id="inp-mabarLines" rows="6" class="inp"></textarea>
+      <label class="stat-lbl" style="display:block;margin-top:6px">Catatan Free Mabar</label>
+      <input id="inp-mabarNote" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Goal Saat Ini</label><input id="inp-goalCurrent" type="number" class="inp" /></div>
+        <div><label class="stat-lbl">Target Goal</label><input id="inp-goalTarget" type="number" class="inp" /></div>
+      </div>
+      <div class="two-col">
+        <div><label class="stat-lbl">Tag Goal</label><input id="inp-goalTag" class="inp" /></div>
+        <div><label class="stat-lbl">Promo Pills (pisah koma)</label><input id="inp-promoPills" class="inp" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Leaderboard & Musik</div>
+      <label class="stat-lbl">Judul Leaderboard</label><input id="inp-lbTitle" class="inp" />
+      <div class="two-col">
+        <div><label class="stat-lbl">Lagu Aktif</label><input id="inp-musicNow" class="inp" /></div>
+        <div><label class="stat-lbl">Req By</label><input id="inp-musicReq" class="inp" /></div>
+      </div>
+      <label class="stat-lbl" style="display:block;margin-top:6px">Antrean Lagu (1 baris = 1 lagu)</label>
+      <textarea id="inp-musicQueue" rows="3" class="inp"></textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Edit Data MLBB</div>
       <label class="stat-lbl">Nama</label><input id="inp-name" class="inp" />
       <div class="two-col">
         <div><label class="stat-lbl">Inisial</label><input id="inp-initial" class="inp" maxlength="2" /></div>
@@ -477,7 +622,7 @@
   </aside>
 
   <script>
-    const STORAGE_KEY = 'moverlay_blue_css_v1';
+    const STORAGE_KEY = 'moverlay_blue_css_v2';
     const CARDS = [
       ['card-identity', 'Identity'],
       ['card-performance', 'Performance'],
@@ -485,6 +630,10 @@
       ['card-ultimate', 'Ultimate'],
       ['card-recent', 'Recent Perf'],
       ['card-heropower', 'Hero Power'],
+      ['card-mabar', 'Mabar List'],
+      ['card-goal', 'Live Goal'],
+      ['card-leaderboard', 'Leaderboard'],
+      ['card-music', 'Music Queue'],
       ['card-marquee', 'Running Text']
     ];
 
@@ -505,6 +654,30 @@
       marqueeText: 'MLBB FF PUBG/KOIN TIKTOK/GAMES PC DANA GOPAY',
       marqueeBrand: 'diamondaja.com',
       marqueeSpeed: 18,
+      mabarLines: [
+        'MABAR VIP : -4',
+        'PICJEN : 3K / MATCH',
+        '15K / END LIVE',
+        'MYTHIC : 4K / MATCH',
+        '20K / END LIVE',
+        'MAININ AKUN : -1 • 25K / END LIVE'
+      ],
+      mabarNote: 'free mabar 1 match • follow + love oren (min ex glory)',
+      goalCurrent: 22000,
+      goalTarget: 100000,
+      goalTag: 'new year',
+      promoPills: 'jj 5c, 10c, 30c, 100c',
+      lbTitle: 'Kesayangan Bulan Ini',
+      leaderboard: [
+        { name: 'Chloe', score: '20,000' },
+        { name: 'Amam Not Human', score: '2,000' }
+      ],
+      musicNow: 'Taxi - Hujan',
+      musicReq: 'req ♥ Maniez X Nya',
+      musicQueue: [
+        '1. Alex Crichton - Wha...',
+        '2. what if i call'
+      ],
       history: [
         { hero: 'Nolan', result: 'Victory', kda: '12/3/4' },
         { hero: 'Lesley', result: 'Victory', kda: '18/5/6' },
@@ -547,6 +720,10 @@
       el.classList.remove('hidden');
       clearTimeout(window._t);
       window._t = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     function render() {
@@ -593,19 +770,46 @@
       document.getElementById('ult-mvp').textContent = state.mvp;
 
       document.getElementById('ult-history').innerHTML = state.history.map(h =>
-        `<div class="hist-item"><span>${h.hero}</span><span class="${h.result === 'Victory' ? 'win' : 'lose'}">${h.result}</span><span>${h.kda}</span></div>`
+        `<div class="hist-item"><span>${esc(h.hero)}</span><span class="${h.result === 'Victory' ? 'win' : 'lose'}">${esc(h.result)}</span><span>${esc(h.kda)}</span></div>`
       ).join('');
 
       const maxS = Math.max(...state.recent.map(r => Number(r.score) || 1), 6);
       document.getElementById('recent-bars').innerHTML = state.recent.map(r => {
         const pct = Math.max(18, Math.round(((Number(r.score) || 0) / maxS) * 100));
         const isW = r.status === 'W';
-        return `<div class="bar-col"><span style="font-size:11px;font-weight:800">${r.score}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%;background:${isW ? '#38bdf8' : '#f87171'}"></div></div><span class="${isW ? 'win' : 'lose'}" style="font-size:11px;font-weight:900">${r.status}</span></div>`;
+        return `<div class="bar-col"><span style="font-size:11px;font-weight:800">${esc(r.score)}</span><div class="bar-track"><div class="bar-fill" style="height:${pct}%;background:${isW ? '#38bdf8' : '#f87171'}"></div></div><span class="${isW ? 'win' : 'lose'}" style="font-size:11px;font-weight:900">${esc(r.status)}</span></div>`;
       }).join('');
 
       document.getElementById('hp-list').innerHTML = state.heroPower.map(h =>
-        `<div class="hp-item"><span>${h.name}</span><span style="color:#7dd3fc">${h.power}</span></div>`
+        `<div class="hp-item"><span>${esc(h.name)}</span><span style="color:#7dd3fc">${esc(h.power)}</span></div>`
       ).join('');
+
+      // Mabar & Goal
+      const lines = Array.isArray(state.mabarLines) ? state.mabarLines : String(state.mabarLines || '').split('\n').filter(Boolean);
+      document.getElementById('mabar-lines').innerHTML = lines.map(l => `<div class="mabar-line">${esc(l)}</div>`).join('');
+      document.getElementById('mabar-note').textContent = state.mabarNote || '';
+
+      const cur = Math.max(0, Number(state.goalCurrent) || 0);
+      const tgt = Math.max(1, Number(state.goalTarget) || 100000);
+      const pct = Math.min(100, Math.round((cur / tgt) * 100));
+      document.getElementById('goal-text').textContent = `${cur.toLocaleString('en-US')} / ${tgt.toLocaleString('en-US')} (${pct}%)`;
+      document.getElementById('goal-tag').textContent = state.goalTag || 'goal';
+      document.getElementById('goal-fill').style.width = `${pct}%`;
+
+      const pills = String(state.promoPills || '').split(',').map(s => s.trim()).filter(Boolean);
+      document.getElementById('promo-pills').innerHTML = pills.map(p => `<span class="promo-pill">${esc(p)}</span>`).join('');
+
+      // Leaderboard
+      document.getElementById('lb-title').textContent = state.lbTitle || 'Leaderboard';
+      document.getElementById('lb-list').innerHTML = (state.leaderboard || []).map(item =>
+        `<div class="list-row"><span>${esc(item.name)}</span><span style="color:var(--gold)">${esc(item.score)}</span></div>`
+      ).join('');
+
+      // Music
+      document.getElementById('music-now-title').textContent = state.musicNow || '-';
+      document.getElementById('music-now-req').textContent = state.musicReq || '';
+      const q = Array.isArray(state.musicQueue) ? state.musicQueue : String(state.musicQueue || '').split('\n').filter(Boolean);
+      document.getElementById('music-queue').innerHTML = q.map(t => `<div class="list-row"><span>${esc(t)}</span></div>`).join('');
 
       document.getElementById('mq-a').textContent = state.marqueeText;
       document.getElementById('mq-b').textContent = state.marqueeText;
@@ -634,12 +838,25 @@
         `<label><input type="checkbox" ${state.visibleCards[id] ? 'checked' : ''} onchange="state.visibleCards['${id}']=this.checked;saveState();applyVisibility()"> ${label}</label>`
       ).join('');
 
-      const ids = ['name','initial','star','avatarUrl','idServer','level','rank','kill','death','assist','mvp','win','lose','rankedWr','rankedMatches','marqueeText','marqueeBrand','marqueeSpeed'];
+      const ids = [
+        'name','initial','star','avatarUrl','idServer','level','rank','kill','death','assist','mvp','win','lose','rankedWr','rankedMatches',
+        'marqueeText','marqueeBrand','marqueeSpeed',
+        'mabarNote','goalCurrent','goalTarget','goalTag','promoPills','lbTitle','musicNow','musicReq'
+      ];
       ids.forEach(k => {
         const el = document.getElementById('inp-' + k);
+        if (!el) return;
         el.value = state[k];
         el.oninput = () => { state[k] = el.value; saveState(); render(); };
       });
+
+      const mabarEl = document.getElementById('inp-mabarLines');
+      mabarEl.value = (state.mabarLines || []).join('\n');
+      mabarEl.oninput = () => { state.mabarLines = mabarEl.value.split('\n').map(s => s.trim()).filter(Boolean); saveState(); render(); };
+
+      const qEl = document.getElementById('inp-musicQueue');
+      qEl.value = (state.musicQueue || []).join('\n');
+      qEl.oninput = () => { state.musicQueue = qEl.value.split('\n').map(s => s.trim()).filter(Boolean); saveState(); render(); };
 
       document.getElementById('recent-inputs').innerHTML = state.recent.map((r, i) =>
         `<div class="two-col" style="margin-top:4px"><input type="number" step="0.1" class="inp" value="${r.score}" oninput="state.recent[${i}].score=this.value;saveState();render()"><select onchange="state.recent[${i}].status=this.value;saveState();render()"><option value="W" ${r.status==='W'?'selected':''}>W</option><option value="L" ${r.status==='L'?'selected':''}>L</option></select></div>`
